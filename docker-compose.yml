@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # 1. Primary PostgreSQL Database (Medusa / E-commerce store)
+  postgres:
+    image: postgres:16-alpine
+    container_name: threadcraft-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-threadcraft_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Fast Product Search Engine (Meilisearch)
+  meilisearch:
+    image: getmeili/meilisearch:v1.6
+    container_name: threadcraft-meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-masterKeySecure2026}
+      MEILI_ENV: production
+    ports:
+      - "7700:7700"
+    volumes:
+      - meili_data:/meili_data
+
+  # 3. ThreadCraft Full-Stack Engine (Node.js / Express / Vite / Medusa Architecture)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: threadcraft-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres_secure_2026}@postgres:5432/${POSTGRES_DB:-threadcraft_db}
+      MEILISEARCH_HOST: http://meilisearch:7700
+      MEILISEARCH_KEY: ${MEILI_MASTER_KEY:-masterKeySecure2026}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-rzp_test_ThreadCraftLive}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-mock_secret}
+      SHIPROCKET_EMAIL: ${SHIPROCKET_EMAIL:-logistics@threadcraft.internal}
+      SHIPROCKET_PASSWORD: ${SHIPROCKET_PASSWORD:-mock_pass}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  meili_data:

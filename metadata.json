@@ -1,0 +1,7 @@
+{
+  "name": "ThreadCraft - Modular Clothing E-Commerce Platform",
+  "description": "Enterprise modular clothing e-commerce platform with Node/Express MedusaJS-inspired architecture, PostgreSQL schemas, GST tax engine, Shiprocket logistics, Razorpay/Stripe, and Stitch apparel UI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
